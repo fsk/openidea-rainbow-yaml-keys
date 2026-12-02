@@ -77,10 +77,18 @@ register_plugin!(RainbowYamlKeys, syntax_decorations);
 mod tests {
     use super::*;
     use crate::highlighting::fixtures::{self, range_of};
-    use crate::highlighting::foreground_token;
+    use crate::highlighting::{Swatch, swatch};
     use openidea_plugin::mock::MockHost;
+    use openidea_plugin::syntax_decorations::SyntaxForeground;
     use openidea_plugin::syntax_decorations::{SyntaxDocument, SyntaxNode};
     use std::fs;
+
+    fn paint(color: Swatch) -> SyntaxForeground {
+        SyntaxForeground {
+            dark: color.dark,
+            light: color.light,
+        }
+    }
 
     fn utf16_len(source: &str) -> u32 {
         source.chars().map(|ch| ch.len_utf16() as u32).sum()
@@ -137,8 +145,9 @@ mod tests {
         let mut plugin = RainbowYamlKeys;
         let marks = plugin.syntax_decorations(&request(&sample));
         assert_eq!(marks.len(), 2);
-        assert_eq!(marks[0].token, foreground_token(0));
-        assert_eq!(marks[1].token, foreground_token(0));
+        assert!(marks[0].token.is_empty());
+        assert_eq!(marks[0].foreground, Some(paint(swatch(0))));
+        assert_eq!(marks[1].foreground, Some(paint(swatch(0))));
 
         host.set_setting("enabled", "false");
         assert!(plugin.syntax_decorations(&request(&sample)).is_empty());
@@ -150,26 +159,28 @@ mod tests {
         host.set_setting("colorCount", "2");
         let sample = fixtures::eight();
         let marks = RainbowYamlKeys.syntax_decorations(&request(&sample));
-        let tokens: Vec<_> = marks.into_iter().map(|mark| mark.token).collect();
+        let colors: Vec<_> = marks.into_iter().map(|mark| mark.foreground).collect();
         assert_eq!(
-            tokens,
-            [0, 1, 0, 1, 0, 1, 0, 1].map(foreground_token).to_vec()
+            colors,
+            [0, 1, 0, 1, 0, 1, 0, 1]
+                .map(|index| Some(paint(swatch(index))))
+                .to_vec()
         );
 
         host.set_setting("colorCount", "9");
         let chosen = RainbowYamlKeys.syntax_decorations(&request(&sample));
-        assert_eq!(chosen[4].token, foreground_token(4));
-        assert_eq!(chosen[5].token, foreground_token(5));
+        assert_eq!(chosen[4].foreground, Some(paint(swatch(4))));
+        assert_eq!(chosen[5].foreground, Some(paint(swatch(5))));
 
         host.set_setting("colorCount", "5");
         let legacy = RainbowYamlKeys.syntax_decorations(&request(&sample));
-        assert_eq!(legacy[4].token, foreground_token(4));
-        assert_eq!(legacy[5].token, foreground_token(0));
+        assert_eq!(legacy[4].foreground, Some(paint(swatch(4))));
+        assert_eq!(legacy[5].foreground, Some(paint(swatch(0))));
 
         host.set_setting("colorCount", "99");
         let clamped = RainbowYamlKeys.syntax_decorations(&request(&sample));
-        assert_eq!(clamped[0].token, foreground_token(0));
-        assert_eq!(clamped[7].token, foreground_token(7));
+        assert_eq!(clamped[0].foreground, Some(paint(swatch(0))));
+        assert_eq!(clamped[7].foreground, Some(paint(swatch(7))));
     }
 
     #[test]
@@ -178,11 +189,17 @@ mod tests {
         host.set_setting("colorsDark", r##"["#112233","not-a-color",""]"##);
         host.set_setting("colorsLight", r##"["#445566"]"##);
         let marks = RainbowYamlKeys.syntax_decorations(&request(&fixtures::root()));
-        assert_eq!(marks[0].token, "fg:112233/445566");
+        assert_eq!(
+            marks[0].foreground,
+            Some(SyntaxForeground {
+                dark: "#112233".into(),
+                light: "#445566".into(),
+            })
+        );
         host.set_setting("colorsDark", "not-json");
         host.set_setting("colorsLight", "");
         let fallback = RainbowYamlKeys.syntax_decorations(&request(&fixtures::root()));
-        assert_eq!(fallback[0].token, foreground_token(0));
+        assert_eq!(fallback[0].foreground, Some(paint(swatch(0))));
     }
 
     #[test]

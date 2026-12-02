@@ -52,11 +52,18 @@ struct Ancestor {
     reliable: bool,
 }
 
+/// `#rrggbb` for the dark theme, then `#rrggbb` for the light theme.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct Swatch {
+    pub dark: String,
+    pub light: String,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct PaintedKey {
     pub range: Range,
     pub depth: u32,
-    pub token: String,
+    pub color: Swatch,
 }
 
 /// `None`, a non-finite value, or a value outside 2–15 becomes the nearest
@@ -74,41 +81,42 @@ pub(crate) fn normalize_color_count(value: Option<f64>) -> u32 {
     whole.clamp(MIN_COLOR_COUNT as i64, MAX_COLOR_COUNT as i64) as u32
 }
 
-/// `fg:RRGGBB/RRGGBB`, dark then light. `index` is 0-based into [`PASTEL`].
-pub(crate) fn foreground_token(index: u32) -> String {
+/// Pastel slot `index`, 0-based. Colours are `#rrggbb`.
+pub(crate) fn swatch(index: u32) -> Swatch {
     let (dark, light) = PASTEL[index as usize % PASTEL.len()];
-    format!("fg:{dark}/{light}")
+    Swatch {
+        dark: format!("#{dark}").to_ascii_lowercase(),
+        light: format!("#{light}").to_ascii_lowercase(),
+    }
 }
 
 /// Six hex digits, optional leading `#`. Anything else, including CSS, is refused.
 pub(crate) fn parse_hex(value: &str) -> Option<String> {
     let hex = value.trim().strip_prefix('#').unwrap_or(value.trim());
     if hex.len() == 6 && hex.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        Some(hex.to_ascii_uppercase())
+        Some(hex.to_ascii_lowercase())
     } else {
         None
     }
 }
 
 /// First `colors` swatches. A missing or invalid entry keeps that pastel default.
-pub(crate) fn palette_tokens(colors: u32, dark: &[String], light: &[String]) -> Vec<String> {
+pub(crate) fn palette_tokens(colors: u32, dark: &[String], light: &[String]) -> Vec<Swatch> {
     let colors = normalize_color_count(Some(f64::from(colors))) as usize;
     (0..colors)
         .map(|index| {
-            let (fallback_dark, fallback_light) = PASTEL[index];
+            let fallback = swatch(index as u32);
             let dark = dark
                 .get(index)
                 .and_then(|value| parse_hex(value))
-                .unwrap_or_else(|| fallback_dark.to_owned());
+                .map(|hex| format!("#{hex}"))
+                .unwrap_or(fallback.dark);
             let light = light
                 .get(index)
                 .and_then(|value| parse_hex(value))
-                .unwrap_or_else(|| fallback_light.to_owned());
-            if dark == fallback_dark && light == fallback_light {
-                foreground_token(index as u32)
-            } else {
-                format!("fg:{dark}/{light}")
-            }
+                .map(|hex| format!("#{hex}"))
+                .unwrap_or(fallback.light);
+            Swatch { dark, light }
         })
         .collect()
 }
@@ -122,7 +130,7 @@ pub(crate) fn highlight_with(
 ) -> Vec<SyntaxMark> {
     keys_with(nodes, ranges, colors, dark, light)
         .into_iter()
-        .map(|key| SyntaxMark::new(key.range, key.token))
+        .map(|key| SyntaxMark::colored(key.range, key.color.dark, key.color.light))
         .collect()
 }
 
@@ -169,10 +177,10 @@ pub(crate) fn keys_with(
         painted.push(PaintedKey {
             range: child.range,
             depth,
-            token: palette[(depth % colors) as usize].clone(),
+            color: palette[(depth % colors) as usize].clone(),
         });
     }
-    painted.sort_by(|a, b| a.range.cmp(&b.range).then(a.token.cmp(&b.token)));
+    painted.sort_by(|a, b| a.range.cmp(&b.range).then(a.color.cmp(&b.color)));
     painted.truncate(MAX_MARKS);
     painted
 }
@@ -274,8 +282,8 @@ mod tests {
         keys_with(nodes, ranges, colors, &[], &[])
     }
 
-    fn c(slot: u32) -> String {
-        foreground_token(slot - 1)
+    fn c(slot: u32) -> Swatch {
+        swatch(slot - 1)
     }
 
     use super::fixtures::{Sample, range_of};
@@ -312,14 +320,14 @@ mod tests {
         range_of(sample.source, 0, utf16_len(sample.source))
     }
 
-    fn marked(sample: &Sample, colors: u32) -> Vec<(String, u32, String)> {
+    fn marked(sample: &Sample, colors: u32) -> Vec<(String, u32, Swatch)> {
         keys(&sample.nodes, &[whole(sample)], colors)
             .into_iter()
-            .map(|key| (slice(sample.source, key.range), key.depth, key.token))
+            .map(|key| (slice(sample.source, key.range), key.depth, key.color))
             .collect()
     }
 
-    fn tokens(colors: u32) -> Vec<String> {
+    fn tokens(colors: u32) -> Vec<Swatch> {
         marked(&fixtures::eight(), colors)
             .into_iter()
             .map(|(_, _, token)| token)
@@ -396,7 +404,7 @@ mod tests {
 
     #[test]
     fn palettes_from_two_through_five_cycle_and_out_of_range_counts_clamp() {
-        let level = |n: u32| foreground_token(n - 1);
+        let level = |n: u32| swatch(n - 1);
         assert_eq!(tokens(2), [1, 2, 1, 2, 1, 2, 1, 2].map(level));
         assert_eq!(tokens(3), [1, 2, 3, 1, 2, 3, 1, 2].map(level));
         assert_eq!(tokens(4), [1, 2, 3, 4, 1, 2, 3, 4].map(level));
@@ -731,7 +739,7 @@ mod tests {
         let painted = keys(&nodes, &[range_of(source, 0, 1)], 5);
         assert_eq!(painted.len(), 1);
         assert_eq!(painted[0].depth, levels - 1);
-        assert_eq!(painted[0].token, foreground_token(4));
+        assert_eq!(painted[0].color, swatch(4));
     }
 
     fn chain(levels: u32) -> Vec<SyntaxNode> {
@@ -760,16 +768,16 @@ mod tests {
         nodes
     }
 
-    fn token_at(depth: u32, colors: u32) -> String {
+    fn token_at(depth: u32, colors: u32) -> Swatch {
         keys(&chain(depth + 1), &[range_of("k", 0, 1)], colors)
             .pop()
             .unwrap()
-            .token
+            .color
     }
 
     #[test]
     fn the_default_palette_has_fifteen_distinct_colours_and_cycles() {
-        let tokens: Vec<_> = (0..15).map(foreground_token).collect();
+        let tokens: Vec<_> = (0..15).map(swatch).collect();
         assert_eq!(tokens.len(), 15);
         assert_eq!(
             tokens
@@ -778,19 +786,19 @@ mod tests {
                 .len(),
             15
         );
-        assert!(
-            tokens
-                .iter()
-                .all(|token| token.starts_with("fg:") && !token.contains('#'))
-        );
-        assert_eq!(token_at(0, 15), foreground_token(0));
-        assert_eq!(token_at(14, 15), foreground_token(14));
-        assert_eq!(token_at(15, 15), foreground_token(0));
-        assert_eq!(token_at(30, 15), foreground_token(0));
+        assert!(tokens.iter().all(|color| {
+            color.dark.starts_with('#')
+                && color.light.starts_with('#')
+                && !color.dark.contains("fg:")
+        }));
+        assert_eq!(token_at(0, 15), swatch(0));
+        assert_eq!(token_at(14, 15), swatch(14));
+        assert_eq!(token_at(15, 15), swatch(0));
+        assert_eq!(token_at(30, 15), swatch(0));
         for colors in 2..=15 {
-            assert_eq!(token_at(0, colors), foreground_token(0));
-            assert_eq!(token_at(colors - 1, colors), foreground_token(colors - 1));
-            assert_eq!(token_at(colors, colors), foreground_token(0));
+            assert_eq!(token_at(0, colors), swatch(0));
+            assert_eq!(token_at(colors - 1, colors), swatch(colors - 1));
+            assert_eq!(token_at(colors, colors), swatch(0));
         }
     }
 
@@ -805,16 +813,22 @@ mod tests {
         ];
         let light = vec!["445566".into()];
         let tokens = palette_tokens(5, &dark, &light);
-        assert_eq!(tokens[0], "fg:112233/445566");
-        assert_eq!(tokens[1], foreground_token(1));
-        assert_eq!(tokens[2], foreground_token(2));
-        assert_eq!(tokens[3], foreground_token(3));
-        assert_eq!(tokens[4], foreground_token(4));
+        assert_eq!(
+            tokens[0],
+            Swatch {
+                dark: "#112233".into(),
+                light: "#445566".into(),
+            }
+        );
+        assert_eq!(tokens[1], swatch(1));
+        assert_eq!(tokens[2], swatch(2));
+        assert_eq!(tokens[3], swatch(3));
+        assert_eq!(tokens[4], swatch(4));
         assert_eq!(
             palette_tokens(15, &[], &[]),
-            (0..15).map(foreground_token).collect::<Vec<_>>()
+            (0..15).map(swatch).collect::<Vec<_>>()
         );
-        assert!(parse_hex("#80cbc4") == Some("80CBC4".into()));
+        assert!(parse_hex("#80cbc4") == Some("80cbc4".into()));
         assert!(parse_hex("url(http://evil)").is_none());
         assert!(parse_hex("#80CBC4AA").is_none());
     }

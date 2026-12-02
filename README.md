@@ -84,9 +84,9 @@ Against the Islands editor backgrounds (`#191a1c` dark, `#ffffff` light) every p
 
 The package is not in the OpenIDE plugin registry. There is no registry install button and no signed release.
 
-The SDK and CI are pinned to `a5c0a276cb34323e9cfb5f8a60979a678cf24ac8` on `feature/plugin-editor-decorations` ([pull request 7579](https://github.com/l0ng-ai/openidea/pull/7579)). That commit accepts `fg:RRGGBB/RRGGBB`. A stable OpenIDE build does not export this API, so this plugin does not load there.
+The SDK and CI are pinned to `5ae211ecd6bb203da96454f33b0660d38d5f51d4` on `main` ([pull request 7579](https://github.com/l0ng-ai/openidea/pull/7579), merged). A mark carries an optional `foreground` with `#rrggbb` (or `#rrggbbaa`) for the dark theme and the light theme. A stable OpenIDE build does not export this API, so this plugin does not load there.
 
-The fifteen-colour palette has not been checked in a rebuilt OpenIDE editor. The development instance that was open during this work was built before that commit, and it drops `fg:` marks. Unit tests and the component check passed. Seeing the colours in the editor still needs a host built from this commit.
+The fifteen-colour palette has not been checked in a rebuilt OpenIDE editor. Seeing the colours still needs a host built from this commit or later.
 
 ## Required OpenIDE plugin API
 
@@ -98,7 +98,7 @@ The host sends a syntax snapshot only to a plugin that declares `editor.read` an
 
 Until that grant is allowed, the host does not call the plugin. There is no filesystem, network, or process capability.
 
-Marks use `fg:RRGGBB/RRGGBB` (dark, then light). The host checks the shape and drops anything else. `rainbow-1` … `rainbow-5` still work for other plugins. This plugin does not change those theme tokens, Rainbow Brackets, or the global rainbow palette, and it does not send CSS.
+Marks use `SyntaxMark::colored`: dark `#rrggbb`, then light `#rrggbb`. The host normalises those colours and drops a pair it cannot parse. `rainbow-1` … `rainbow-5` still work for other plugins. This plugin does not change those theme tokens, Rainbow Brackets, or the global rainbow palette, and it does not send CSS.
 
 ## Build from source
 
@@ -106,13 +106,13 @@ The Rust SDK is the OpenIDE tree at the API commit above. Clone it next to this 
 
 ```text
 parent/
-  openidea/                         # commit a5c0a276cb34323e9cfb5f8a60979a678cf24ac8
+  openidea/                         # commit 5ae211ecd6bb203da96454f33b0660d38d5f51d4
   openidea-rainbow-yaml-keys/
 ```
 
 ```sh
 git clone https://github.com/l0ng-ai/openidea.git ../openidea
-git -C ../openidea checkout a5c0a276cb34323e9cfb5f8a60979a678cf24ac8
+git -C ../openidea checkout 5ae211ecd6bb203da96454f33b0660d38d5f51d4
 ```
 
 Rust 1.100.0 and the `wasm32-wasip2` target match that tree (`rust-toolchain.toml` selects them).
@@ -122,9 +122,9 @@ cargo test
 openidea-plugin build
 ```
 
-`openidea-plugin` is the CLI from the same OpenIDE checkout (`target/debug/openidea-plugin` after that tree has been built, or `cargo install --locked --git https://github.com/l0ng-ai/openidea --rev a5c0a276cb34323e9cfb5f8a60979a678cf24ac8 --bin openidea-plugin ide-host`). `build` compiles `dist/plugin.wasm` and runs `openidea-plugin check`. The check confirms the component shape. It does not show the colours in an editor.
+`openidea-plugin` is the CLI from the same OpenIDE checkout (`target/debug/openidea-plugin` after that tree has been built, or `cargo install --locked --git https://github.com/l0ng-ai/openidea --rev 5ae211ecd6bb203da96454f33b0660d38d5f51d4 --bin openidea-plugin ide-host`). `build` compiles `dist/plugin.wasm` and runs `openidea-plugin check`. The check confirms the component shape. It does not show the colours in an editor.
 
-When pull request 7579 is released, the `openidea-plugin` path dependency in `Cargo.toml` can move to that release tag.
+When API 1.20 is in a stable release, the `openidea-plugin` path dependency in `Cargo.toml` can move to that release tag.
 
 ## Development
 
@@ -154,7 +154,7 @@ Point `OPENIDEA_PLUGINS_DIR` at the development app's plugins directory when tha
 - A command cannot update `enabled`. **Configure Rainbow YAML Keys** opens Settings.
 - The settings form has no numeric range control and no colour picker. Out-of-range integers are clamped in the plugin, and a bad hex falls back to that slot's pastel default.
 - There is no reset command, because the plugin cannot write its settings.
-- The fifteen-colour palette has not been confirmed in a running editor. A host built before `a5c0a276cb34323e9cfb5f8a60979a678cf24ac8` drops `fg:` marks.
+- The fifteen-colour palette has not been confirmed in a running editor. A host built before `5ae211ecd6bb203da96454f33b0660d38d5f51d4` does not have the typed foreground field.
 - Node names are the Lezer names of OpenIDE's current YAML parser. They are not a contract for every YAML parser.
 - A key is skipped when a missing ancestor makes its depth uncertain.
 - The diff viewer and notebook cells do not ask syntax decoration providers. That is host behaviour.
@@ -165,7 +165,7 @@ Point `OPENIDEA_PLUGINS_DIR` at the development app's plugins directory when tha
 
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-The depth rules are derived from OpenIDE's `src/editor/core/cm/rainbowYamlKeys.ts` ([pull request 7315](https://github.com/l0ng-ai/openidea/pull/7315), commit `c3aa38a78789a4ad501b4c23f3efc246ddd5dd13`). The snapshot API is [pull request 7579](https://github.com/l0ng-ai/openidea/pull/7579), commit `a5c0a276cb34323e9cfb5f8a60979a678cf24ac8`.
+The depth rules are derived from OpenIDE's `src/editor/core/cm/rainbowYamlKeys.ts` ([pull request 7315](https://github.com/l0ng-ai/openidea/pull/7315), commit `c3aa38a78789a4ad501b4c23f3efc246ddd5dd13`). The snapshot API is [pull request 7579](https://github.com/l0ng-ai/openidea/pull/7579), merged to `main` as `5ae211ecd6bb203da96454f33b0660d38d5f51d4`.
 
 ## Related upstream work
 
