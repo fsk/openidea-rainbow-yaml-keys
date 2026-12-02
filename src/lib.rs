@@ -113,6 +113,10 @@ mod tests {
         assert!(!manifest.contains("\"helm"));
         assert!(manifest.contains("id = \"configure\""));
         assert!(manifest.contains("title = \"Configure Rainbow YAML Keys\""));
+        assert!(manifest.contains("required = [\"editor.read\"]"));
+        assert!(!manifest.contains("optional"));
+        assert!(!manifest.contains("net:"));
+        assert!(!manifest.contains("process:"));
         assert!(!manifest.contains("keymaps"));
         let schema = fs::read_to_string(format!("{root}/settings.schema.json")).unwrap();
         assert!(schema.contains("\"enabled\""));

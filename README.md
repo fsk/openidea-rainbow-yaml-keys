@@ -14,6 +14,7 @@ This is a community plugin. It needs the syntax decoration API from [OpenIDE pul
 - Leaves values, comments, anchors, aliases and tags on the normal syntax colour.
 - Uses the same foreground colour for the text in view and for sticky header lines.
 - Ships a dark hex and a light hex for every colour. Switching theme does not restart the plugin.
+- Requires `editor.read` and no other capability. It does not parse YAML, and it does not use the filesystem, the network, or a process.
 
 ## Example
 
@@ -91,6 +92,12 @@ The fifteen-colour palette has not been checked in a rebuilt OpenIDE editor. The
 
 `engines.openidea = "^1.20"`, world `plugin-syntax-decorations`, provider kind `syntax-decorations`, language id `yaml`.
 
+The host sends a syntax snapshot only to a plugin that declares `editor.read` and has been granted it. This plugin requires that capability. The permission dialog shows this sentence under the IDE's own description:
+
+> Reads the syntax tree of the open YAML editor so mapping keys can be coloured by depth. It does not read other files, the filesystem, the network, or processes.
+
+Until that grant is allowed, the host does not call the plugin. There is no filesystem, network, or process capability.
+
 Marks use `fg:RRGGBB/RRGGBB` (dark, then light). The host checks the shape and drops anything else. `rainbow-1` … `rainbow-5` still work for other plugins. This plugin does not change those theme tokens, Rainbow Brackets, or the global rainbow palette, and it does not send CSS.
 
 ## Build from source
@@ -142,6 +149,7 @@ Point `OPENIDEA_PLUGINS_DIR` at the development app's plugins directory when tha
 ## Known limitations
 
 - Stable OpenIDE releases do not include the API, so they will not load the plugin.
+- Without an allowed `editor.read` grant the host does not send a snapshot, so no keys are coloured.
 - The registry has no listing for this package.
 - A command cannot update `enabled`. **Configure Rainbow YAML Keys** opens Settings.
 - The settings form has no numeric range control and no colour picker. Out-of-range integers are clamped in the plugin, and a bad hex falls back to that slot's pastel default.

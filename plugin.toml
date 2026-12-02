@@ -11,6 +11,12 @@ engines.openidea = "^1.20"
 wasm = "dist/plugin.wasm"
 activation = ["on-language:yaml"]
 
+[capabilities]
+required = ["editor.read"]
+
+[capabilities.reasons]
+"editor.read" = "Reads the syntax tree of the open YAML editor so mapping keys can be coloured by depth. It does not read other files, the filesystem, the network, or processes."
+
 [contributes.settings]
 schema = "settings.schema.json"
 
