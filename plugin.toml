@@ -1,0 +1,24 @@
+id = "fsk.rainbow-yaml-keys"
+name = "Rainbow YAML Keys"
+version = "0.1.0"
+description = "Colours YAML mapping keys by nesting depth with a pastel palette."
+authors = ["fsk"]
+homepage = "https://github.com/fsk/openidea-rainbow-yaml-keys"
+license = "Apache-2.0"
+change-notes = "0.1.0 — colour YAML mapping keys by depth."
+categories = ["tools"]
+engines.openidea = "^1.20"
+wasm = "dist/plugin.wasm"
+activation = ["on-language:yaml"]
+
+[contributes.settings]
+schema = "settings.schema.json"
+
+[[contributes.commands]]
+id = "configure"
+title = "Configure Rainbow YAML Keys"
+category = "Rainbow YAML Keys"
+
+[[contributes.providers]]
+kinds = ["syntax-decorations"]
+languages = ["yaml"]

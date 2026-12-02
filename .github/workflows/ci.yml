@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  SDK_REV: a5c0a276cb34323e9cfb5f8a60979a678cf24ac8
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this plugin
+        uses: actions/checkout@v4
+        with:
+          path: openidea-rainbow-yaml-keys
+
+      - name: Checkout the OpenIDE plugin SDK
+        uses: actions/checkout@v4
+        with:
+          repository: l0ng-ai/openidea
+          ref: a5c0a276cb34323e9cfb5f8a60979a678cf24ac8
+          path: openidea
+          sparse-checkout: sdk/rust/openidea-plugin
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.0
+          targets: wasm32-wasip2
+          components: rustfmt, clippy
+
+      - name: Format
+        working-directory: openidea-rainbow-yaml-keys
+        run: cargo fmt --check
+
+      - name: Clippy
+        working-directory: openidea-rainbow-yaml-keys
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        working-directory: openidea-rainbow-yaml-keys
+        run: cargo test
+
+      - name: Build the WebAssembly component
+        working-directory: openidea-rainbow-yaml-keys
+        run: cargo build --release --target wasm32-wasip2
+
+      - name: Install the OpenIDE plugin CLI
+        run: cargo install --locked --git https://github.com/l0ng-ai/openidea --rev "$SDK_REV" --bin openidea-plugin ide-host
+
+      - name: Validate the package
+        working-directory: openidea-rainbow-yaml-keys
+        run: |
+          mkdir -p dist
+          cp target/wasm32-wasip2/release/openidea_plugin_fsk_rainbow_yaml_keys.wasm dist/plugin.wasm
+          openidea-plugin check
+
+      - name: Upload the component
+        uses: actions/upload-artifact@v4
+        with:
+          name: fsk.rainbow-yaml-keys
+          path: openidea-rainbow-yaml-keys/dist/plugin.wasm

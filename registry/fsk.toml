@@ -1,0 +1,10 @@
+# Draft only. Do not open a registry pull request until OpenIDE pull request
+# 7579 is merged and a stable release exports plugin API 1.20.
+# The public key below is a placeholder. Generate it with
+# `openidea-plugin keygen` after choosing where the private key will live.
+# Never commit the private key.
+
+name = "fsk"
+owners = ["fsk"]
+keys = ["<ed25519 public key, base64>"]
+revoked-keys = []

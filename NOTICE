@@ -1,0 +1,14 @@
+Rainbow YAML Keys for OpenIDE
+Copyright 2026 fsk
+
+This plugin includes an algorithm derived from OpenIDE
+(https://github.com/l0ng-ai/openidea), licensed under the Apache License,
+Version 2.0.
+
+The depth rules come from src/editor/core/cm/rainbowYamlKeys.ts at commit
+c3aa38a78789a4ad501b4c23f3efc246ddd5dd13
+(https://github.com/l0ng-ai/openidea/pull/7315).
+
+The syntax snapshot this plugin reads was added in
+https://github.com/l0ng-ai/openidea/pull/7579 at commit
+244ddbb5b2485ddd3f89ddf6a4d603635c443f23.

@@ -1,0 +1,11 @@
+# Draft only. The package URL and sha256 stay empty until a signed
+# GitHub Release exists. Registry CI rejects a missing checksum, and a
+# package built for API 1.20 fails `openidea-plugin check` on the current
+# stable release.
+
+repository = "https://github.com/fsk/openidea-rainbow-yaml-keys"
+
+[[versions]]
+version = "0.1.0"
+package = "https://github.com/fsk/openidea-rainbow-yaml-keys/releases/download/v0.1.0/fsk.rainbow-yaml-keys-0.1.0.oiplugin"
+sha256 = "<sha256 of the signed .oiplugin>"

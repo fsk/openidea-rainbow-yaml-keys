@@ -1,0 +1,29 @@
+[package]
+name = "openidea-plugin-fsk-rainbow-yaml-keys"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+description = "Colour YAML mapping keys by nesting depth in OpenIDE."
+
+# A plugin builds on its own (target wasm32-wasip2), outside any IDE workspace.
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Plugin API 1.20 is not in a release yet. This is the SDK at
+# a5c0a276cb34323e9cfb5f8a60979a678cf24ac8 (pull request 7579).
+# The path is relative to a sibling checkout of that commit, so it does not
+# point at one machine. When the API ships, switch to the released git tag:
+# openidea-plugin = { git = "https://github.com/l0ng-ai/openidea", tag = "vX.Y.Z" }
+openidea-plugin = { path = "../openidea/sdk/rust/openidea-plugin" }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"

@@ -1,0 +1,30 @@
+{
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "description": "Colour YAML mapping keys. Turn this off to leave keys on the normal syntax colour.",
+      "default": true
+    },
+    "colorCount": {
+      "type": "integer",
+      "title": "Number of colors",
+      "description": "How many of the fifteen pastel colours to cycle through, starting at the first. Use an integer from 2 to 15. A value outside that range is treated as the nearest allowed value. An existing value from 2 to 5 is kept.",
+      "default": 15
+    },
+    "colorsDark": {
+      "type": "array",
+      "items": { "type": "string" },
+      "title": "Dark theme colours",
+      "description": "Hex colours (#RRGGBB) for the dark theme, in depth order. An empty or invalid cell uses that slot's pastel default. There is no reset command: clear the cell to restore its default.",
+      "default": ["#80CBC4", "#F0A6CA", "#B5D99C", "#C4A7E7", "#E8DF8A", "#91B9F5", "#ED929B", "#A2E4C2", "#DDA0DD", "#C5D486", "#A0A6E8", "#E6B1B9", "#9DDEED", "#D8C0F0", "#A1C4A5"]
+    },
+    "colorsLight": {
+      "type": "array",
+      "items": { "type": "string" },
+      "title": "Light theme colours",
+      "description": "Hex colours (#RRGGBB) for the light theme, in the same order as the dark list. An empty or invalid cell uses that slot's pastel default.",
+      "default": ["#23766F", "#A13C76", "#49752C", "#8053A5", "#807018", "#3565A7", "#B14450", "#287B56", "#964896", "#66751D", "#5159A4", "#A45065", "#24788E", "#8156A0", "#467450"]
+    }
+  }
+}
