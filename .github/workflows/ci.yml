@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 env:
   SDK_REV: a5c0a276cb34323e9cfb5f8a60979a678cf24ac8
