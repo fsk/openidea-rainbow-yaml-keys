@@ -2,7 +2,7 @@
 
 Colours YAML mapping keys by how deeply they are nested. Each mapping level uses the next colour in a pastel palette. The plugin does not parse YAML: OpenIDE sends a slice of the editor's syntax tree, and the plugin marks keys in that slice.
 
-This is a community plugin. It needs the syntax decoration API from [OpenIDE pull request 7579](https://github.com/l0ng-ai/openidea/pull/7579), which is not merged yet. It does not run in a current stable OpenIDE release, and it is not published in the plugin registry.
+This is a community plugin for OpenIDEA 0.1.57 or newer. That release ships plugin API 1.20, including syntax decorations ([pull request 7579](https://github.com/l0ng-ai/openidea/pull/7579), merged). The package is not in the plugin registry yet, so Settings › Plugins does not list it.
 
 ## Features
 
@@ -80,17 +80,19 @@ Turning **Enabled** off clears the marks. The next refresh returns an empty list
 
 Against the Islands editor backgrounds (`#191a1c` dark, `#ffffff` light) every pair is at least 4.5:1 for normal-size text. The approved hex values were not changed. The lowest dark ratio is Pastel Indigo at about 7.56:1. The lowest light ratio is Pastel Lemon at about 4.94:1.
 
-## Installation status
+## Installation
 
-The package is not in the OpenIDE plugin registry. There is no registry install button and no signed release.
+OpenIDEA 0.1.56 and older do not load this plugin. OpenIDEA 0.1.57 is the first stable release with plugin API 1.20.
 
-The SDK and CI are pinned to `5ae211ecd6bb203da96454f33b0660d38d5f51d4` on `main` ([pull request 7579](https://github.com/l0ng-ai/openidea/pull/7579), merged). A mark carries an optional `foreground` with `#rrggbb` (or `#rrggbbaa`) for the dark theme and the light theme. A stable OpenIDE build does not export this API, so this plugin does not load there.
+After the registry lists this package, install it from **Settings › Plugins › Available** and search for **Rainbow YAML Keys**. That listing does not exist yet. There is no signed `.oiplugin` release.
 
-The fifteen-colour palette has not been checked in a rebuilt OpenIDE editor. Seeing the colours still needs a host built from this commit or later.
+A development build can be linked with `openidea-plugin link` into an OpenIDEA 0.1.57 or newer app. Then **Settings › Plugins › Reload from disk**. The host asks for `editor.read` before it sends a syntax tree.
 
 ## Required OpenIDE plugin API
 
-`engines.openidea = "^1.20"`, world `plugin-syntax-decorations`, provider kind `syntax-decorations`, language id `yaml`.
+Minimum IDE: OpenIDEA 0.1.57. `engines.openidea = "^1.20"`, world `plugin-syntax-decorations`, provider kind `syntax-decorations`, language id `yaml`.
+
+Build this plugin against the `v0.1.57` SDK. Current OpenIDEA `main` is plugin API 1.21, which has not shipped in a stable release. A component built from that API will not load in OpenIDEA 0.1.57.
 
 The host sends a syntax snapshot only to a plugin that declares `editor.read` and has been granted it. This plugin requires that capability. The permission dialog shows this sentence under the IDE's own description:
 
@@ -102,29 +104,33 @@ Marks use `SyntaxMark::colored`: dark `#rrggbb`, then light `#rrggbb`. The host 
 
 ## Build from source
 
-The Rust SDK is the OpenIDE tree at the API commit above. Clone it next to this repository:
+The Rust SDK is the OpenIDEA tree at tag `v0.1.57`. Clone it next to this repository:
 
 ```text
 parent/
-  openidea/                         # commit 5ae211ecd6bb203da96454f33b0660d38d5f51d4
+  openidea/                         # tag v0.1.57
   openidea-rainbow-yaml-keys/
 ```
 
 ```sh
 git clone https://github.com/l0ng-ai/openidea.git ../openidea
-git -C ../openidea checkout 5ae211ecd6bb203da96454f33b0660d38d5f51d4
+git -C ../openidea checkout v0.1.57
 ```
 
-Rust 1.100.0 and the `wasm32-wasip2` target match that tree (`rust-toolchain.toml` selects them).
+This repository's `rust-toolchain.toml` selects Rust 1.100.0 and the `wasm32-wasip2` target.
 
 ```sh
 cargo test
 openidea-plugin build
 ```
 
-`openidea-plugin` is the CLI from the same OpenIDE checkout (`target/debug/openidea-plugin` after that tree has been built, or `cargo install --locked --git https://github.com/l0ng-ai/openidea --rev 5ae211ecd6bb203da96454f33b0660d38d5f51d4 --bin openidea-plugin ide-host`). `build` compiles `dist/plugin.wasm` and runs `openidea-plugin check`. The check confirms the component shape. It does not show the colours in an editor.
+`openidea-plugin` is the CLI from OpenIDEA 0.1.57. The release asset is `openidea-plugin-linux-x86_64.gz`. On other platforms:
 
-When API 1.20 is in a stable release, the `openidea-plugin` path dependency in `Cargo.toml` can move to that release tag.
+```sh
+cargo install --locked --git https://github.com/l0ng-ai/openidea --tag v0.1.57 --bin openidea-plugin ide-host
+```
+
+`openidea-plugin build` compiles `dist/plugin.wasm` and runs `openidea-plugin check`. The check confirms the component and the manifest. It does not show the colours in an editor. Do not install the CLI from `main`; that tree is API 1.21.
 
 ## Development
 
@@ -136,7 +142,7 @@ cargo test
 
 Unit tests replay Lezer trees from the YAML grammar OpenIDE uses (`@codemirror/lang-yaml` 6.1.3) and the cases in the original `rainbowYamlKeys` tests. The SDK mock covers settings, the configure command and a bad snapshot. The mock has no settings schema, so an unset value uses the same default the schema declares.
 
-Link a development build into an OpenIDE that contains the API:
+Link a development build into OpenIDEA 0.1.57 or newer:
 
 ```sh
 openidea-plugin link
@@ -148,13 +154,13 @@ Point `OPENIDEA_PLUGINS_DIR` at the development app's plugins directory when tha
 
 ## Known limitations
 
-- Stable OpenIDE releases do not include the API, so they will not load the plugin.
+- OpenIDEA 0.1.56 and older do not include plugin API 1.20, so they will not load the plugin.
 - Without an allowed `editor.read` grant the host does not send a snapshot, so no keys are coloured.
 - The registry has no listing for this package.
 - A command cannot update `enabled`. **Configure Rainbow YAML Keys** opens Settings.
 - The settings form has no numeric range control and no colour picker. Out-of-range integers are clamped in the plugin, and a bad hex falls back to that slot's pastel default.
 - There is no reset command, because the plugin cannot write its settings.
-- The fifteen-colour palette has not been confirmed in a running editor. A host built before `5ae211ecd6bb203da96454f33b0660d38d5f51d4` does not have the typed foreground field.
+- The fifteen-colour palette has not been confirmed in a running OpenIDEA 0.1.57 editor. Automated tests cover the marks. They do not paint a window.
 - Node names are the Lezer names of OpenIDE's current YAML parser. They are not a contract for every YAML parser.
 - A key is skipped when a missing ancestor makes its depth uncertain.
 - The diff viewer and notebook cells do not ask syntax decoration providers. That is host behaviour.
@@ -165,7 +171,21 @@ Point `OPENIDEA_PLUGINS_DIR` at the development app's plugins directory when tha
 
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-The depth rules are derived from OpenIDE's `src/editor/core/cm/rainbowYamlKeys.ts` ([pull request 7315](https://github.com/l0ng-ai/openidea/pull/7315), commit `c3aa38a78789a4ad501b4c23f3efc246ddd5dd13`). The snapshot API is [pull request 7579](https://github.com/l0ng-ai/openidea/pull/7579), merged to `main` as `5ae211ecd6bb203da96454f33b0660d38d5f51d4`.
+The depth rules are derived from OpenIDE's `src/editor/core/cm/rainbowYamlKeys.ts` ([pull request 7315](https://github.com/l0ng-ai/openidea/pull/7315), commit `c3aa38a78789a4ad501b4c23f3efc246ddd5dd13`). The decoration API is [pull request 7579](https://github.com/l0ng-ai/openidea/pull/7579), merged and shipped in OpenIDEA 0.1.57.
+
+## Release
+
+Publishing follows the [OpenIDEA plugin registry](https://github.com/l0ng-ai/openidea-plugins). This repository does not publish by itself. There is no signing key in CI, and none should be committed.
+
+1. Install `openidea-plugin` from OpenIDEA 0.1.57, as in **Build from source**.
+2. Create a key once, outside the repository: `openidea-plugin keygen fsk.key`. The command prints the public key. Keep `fsk.key` secret.
+3. From this directory: `openidea-plugin build`, then `openidea-plugin pack . --key fsk.key --publisher fsk`. That writes `fsk.rainbow-yaml-keys-0.1.0.oiplugin`.
+4. Note `shasum -a 256` of that file.
+5. Attach the `.oiplugin` to a GitHub release tagged `v0.1.0` on this repository. The asset URL must be the one in `registry/fsk.rainbow-yaml-keys.toml`.
+6. Put the public key in `publishers/fsk.toml` and the SHA-256 in `plugins/fsk.rainbow-yaml-keys.toml` in [l0ng-ai/openidea-plugins](https://github.com/l0ng-ai/openidea-plugins). The drafts in `registry/` show the shape. They are not the submission.
+7. Open a pull request there. A new publisher and a new plugin are reviewed by a maintainer. CI downloads the release asset, checks the SHA-256, runs `openidea-plugin check` with the latest stable OpenIDEA CLI, and verifies the signature.
+
+After that pull request is merged, the marketplace index updates within the hour. Until then, searching Settings › Plugins will not find Rainbow YAML Keys.
 
 ## Related upstream work
 

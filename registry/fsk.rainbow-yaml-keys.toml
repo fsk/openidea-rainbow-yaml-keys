@@ -1,7 +1,6 @@
-# Draft only. The package URL and sha256 stay empty until a signed
-# GitHub Release exists. Registry CI rejects a missing checksum, and a
-# package built for API 1.20 fails `openidea-plugin check` on the current
-# stable release.
+# Draft for l0ng-ai/openidea-plugins as plugins/fsk.rainbow-yaml-keys.toml.
+# Not a submission. Replace sha256 after `openidea-plugin pack` and a GitHub
+# release that hosts the signed .oiplugin. Registry CI downloads that URL.
 
 repository = "https://github.com/fsk/openidea-rainbow-yaml-keys"
 

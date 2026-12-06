@@ -1,8 +1,7 @@
-# Draft only. Do not open a registry pull request until OpenIDE pull request
-# 7579 is merged and a stable release exports plugin API 1.20.
-# The public key below is a placeholder. Generate it with
-# `openidea-plugin keygen` after choosing where the private key will live.
-# Never commit the private key.
+# Draft for l0ng-ai/openidea-plugins as publishers/fsk.toml.
+# Not a submission. The key below is a placeholder.
+# Generate the real key locally with `openidea-plugin keygen` and keep the
+# private key out of this repository. Never commit it.
 
 name = "fsk"
 owners = ["fsk"]

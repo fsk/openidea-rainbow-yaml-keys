@@ -13,11 +13,9 @@ description = "Colour YAML mapping keys by nesting depth in OpenIDE."
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# Plugin API 1.20 is not in a release yet. This is the SDK at
-# 5ae211ecd6bb203da96454f33b0660d38d5f51d4 on main (pull request 7579).
-# The path is relative to a sibling checkout of that commit, so it does not
-# point at one machine. When the API ships, switch to the released git tag:
-# openidea-plugin = { git = "https://github.com/l0ng-ai/openidea", tag = "vX.Y.Z" }
+# Plugin API 1.20 shipped with OpenIDEA 0.1.57. Build against that tag.
+# Current main is the unreleased API 1.21, which the stable IDE will not load.
+# The path is a sibling checkout of the tag, so it does not point at one machine.
 openidea-plugin = { path = "../openidea/sdk/rust/openidea-plugin" }
 serde_json = "1"
 
