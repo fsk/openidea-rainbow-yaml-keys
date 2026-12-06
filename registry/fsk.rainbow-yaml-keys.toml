@@ -1,10 +1,8 @@
-# Draft for l0ng-ai/openidea-plugins as plugins/fsk.rainbow-yaml-keys.toml.
-# Not a submission. Replace sha256 after `openidea-plugin pack` and a GitHub
-# release that hosts the signed .oiplugin. Registry CI downloads that URL.
+# Copy of the registry entry in l0ng-ai/openidea-plugins pull request 509.
 
 repository = "https://github.com/fsk/openidea-rainbow-yaml-keys"
 
 [[versions]]
 version = "0.1.0"
 package = "https://github.com/fsk/openidea-rainbow-yaml-keys/releases/download/v0.1.0/fsk.rainbow-yaml-keys-0.1.0.oiplugin"
-sha256 = "<sha256 of the signed .oiplugin>"
+sha256 = "b0f1834dfd9155c811f3de483e82c1f7019a27132c2e83fa1649bd0435292d61"

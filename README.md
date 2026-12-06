@@ -84,7 +84,7 @@ Against the Islands editor backgrounds (`#191a1c` dark, `#ffffff` light) every p
 
 OpenIDEA 0.1.56 and older do not load this plugin. OpenIDEA 0.1.57 is the first stable release with plugin API 1.20.
 
-After the registry lists this package, install it from **Settings › Plugins › Available** and search for **Rainbow YAML Keys**. That listing does not exist yet. There is no signed `.oiplugin` release.
+After the registry lists this package, install it from **Settings › Plugins › Available** and search for **Rainbow YAML Keys**. The signed package is [release 0.1.0](https://github.com/fsk/openidea-rainbow-yaml-keys/releases/tag/v0.1.0). The registry pull request is [openidea-plugins#509](https://github.com/l0ng-ai/openidea-plugins/pull/509). Settings › Plugins does not list it until that pull request is merged.
 
 A development build can be linked with `openidea-plugin link` into an OpenIDEA 0.1.57 or newer app. Then **Settings › Plugins › Reload from disk**. The host asks for `editor.read` before it sends a syntax tree.
 

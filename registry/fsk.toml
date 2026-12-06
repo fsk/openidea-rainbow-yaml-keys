@@ -1,9 +1,7 @@
-# Draft for l0ng-ai/openidea-plugins as publishers/fsk.toml.
-# Not a submission. The key below is a placeholder.
-# Generate the real key locally with `openidea-plugin keygen` and keep the
-# private key out of this repository. Never commit it.
+# Copy of the registry entry in l0ng-ai/openidea-plugins pull request 509.
+# The private key stays outside this repository.
 
-name = "fsk"
+name = "Furkan Şahin Kulaksız"
 owners = ["fsk"]
-keys = ["<ed25519 public key, base64>"]
+keys = ["vmI4fTbfNpqlxnG+WcFqf6QbYppZwx7z+E7+VdUt35o="]
 revoked-keys = []
